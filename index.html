@@ -128,6 +128,43 @@ box-shadow:0 4px var(--ink),0 9px 14px #15284d45,inset 0 0 0 5px white}
 #arena.win #buddy{left:87%;width:13%;top:73%}
 @media(max-width:760px) and (orientation:portrait){#arena.win #buddy,.host #arena.win #buddy{top:80%;left:75%;width:22%}}
 @media(max-height:510px){.host #arena.win #buddy{top:65%;left:91%;width:9%}}
+#logout{background:#bd2943;color:white;border-color:#8b1733;box-shadow:0 3px #791831;padding:7px 17px}
+#logout:hover{background:#a91b34}
+#arena.shuffling #buddy{left:2%;top:60%;width:clamp(60px,17%,205px);opacity:1;z-index:2;pointer-events:none;transform-origin:50% 95%;transition:left .27s,top .27s,width .27s;filter:drop-shadow(0 5px 0 #10274726)}
+#arena.shuffling #buddy .arm{transform-box:view-box;transform-origin:125px 83px}
+#arena.ready #buddy{animation:peek 1.1s ease-in-out infinite}
+@keyframes peek{50%{translate:0 -9%;rotate:9deg}}
+#finder{margin-top:7px;gap:6px}
+#finder #find{min-width:0;width:100%;flex:1;cursor:text;padding:7px 9px;font-size:16px;border-color:#93abbe}
+#finder select,#finder button{padding:6px 8px;font-size:15px;min-height:42px;border-radius:12px}
+#finder #picked{box-shadow:none;color:#00695d;border-color:#008676;background:#e5faf4}
+#finder #picked[aria-pressed=true]{background:#007d70;color:white}
+#groupActions{gap:3px;justify-content:space-between;flex-wrap:wrap;margin:3px 0}
+#groupActions button{font-size:14px;padding:2px 3px;min-height:34px}
+#groupActions #none{color:#a9243d}
+#groupActions #only{background:#ffdf70;border-radius:10px;color:var(--ink);padding:3px 7px}
+#groupActions #unfilter{color:#48657e;text-decoration:underline}
+#empty{font-size:15px;padding:5px 0;color:#475e6a}
+#groups{max-height:clamp(117px,18vh,184px);overscroll-behavior:contain;scrollbar-color:#7295a5 #e5f1f9}
+#groups button{min-height:43px;padding:6px 3px}
+@media(min-width:761px){
+ #options{gap:clamp(7px,1.26vh,15px)}
+ #settings{padding:clamp(12px,1.9vh,24px)}
+ #options>.row:first-child{margin-top:8px!important}
+ .switches{padding:8px 0}
+ header .mascot{width:clamp(52px,8vh,84px)}
+}
+@media(max-width:980px){
+ #finder select,#finder button{padding:6px 4px;font-size:14px}
+ #finder #find{padding-inline:5px}
+ #groupActions button{font-size:13px}
+ #groupActions #only{padding:3px}
+}
+@media(max-width:760px){
+ #groupActions button{min-height:40px}
+ #groups{max-height:176px}
+ #arena.shuffling #buddy{top:67%;width:23%;left:3%}
+}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -178,7 +215,8 @@ box-shadow:0 4px var(--ink),0 9px 14px #15284d45,inset 0 0 0 5px white}
 <details class="panel" id="settings" open><summary>名單與抽籤設定</summary>
 <fieldset id="options"><div class="row" style="margin-top:14px"><select id="source" class="grow" aria-label="名單來源"></select><button id="refresh" aria-label="更新名單" title="更新名單">↻ 更新</button></div>
 <details open><summary style="font-size:1rem">群組選擇 <small id="stats"></small></summary>
-<div class="row between"><button class="link" id="all">全部選取</button><button class="link" id="none">取消全選</button></div><div id="groups"></div></details>
+<div id="finder" class="row"><select id="grade" aria-label="依年級篩選"></select><input type="search" id="find" placeholder="搜尋群組" aria-label="搜尋群組" autocomplete="off"><button id="picked" aria-pressed="false" title="只看已勾選的群組">已選 0</button></div>
+<div class="row" id="groupActions"><button class="link" id="only" hidden>只選這些</button><button class="link" id="all">全部選取</button><button class="link" id="none">取消全選</button><button class="link" id="unfilter" hidden>清篩選</button></div><div id="empty" hidden>沒有符合的群組，請清除篩選。</div><div id="groups"></div></details>
 <div class="row between">一次抽幾人<div class="row"><button id="minus" aria-label="減少人數">−</button><input type="number" min="1" max="10" value="1" id="count" aria-label="人數"><button id="plus" aria-label="增加人數">＋</button></div></div>
 <div class="switches">
 <label>不重複<input id="unique" type="checkbox" checked></label><label>手動揭曉<input id="manual" type="checkbox"></label>
@@ -187,7 +225,27 @@ box-shadow:0 4px var(--ink),0 9px 14px #15284d45,inset 0 0 0 5px white}
 </div>
 <div class="row between"><select id="speed" aria-label="抽籤節奏"><option value="1500">快速</option><option selected value="4700">經典</option><option value="7000">隆重</option></select><label class="row">音量<input id="volume" type="range" value="70" aria-label="音量"></label></div>
 </fieldset></details>
-<section id="stage"><div id="arena"><div id="pool"></div><svg id="buddy" class="mascot" viewBox="0 0 162 154"><use href="#die"/></svg><div id="cards" class="back" aria-live="polite"><div class="tile">?</div></div></div>
+<section id="stage"><div id="arena"><div id="pool"></div><svg id="buddy" class="mascot" viewBox="0 0 162 154">
+<g stroke="#102747" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M54 103L45 130M103 106L115 131M40 83Q14 86 13 61" fill="none" stroke-width="8"/>
+<path fill="#fff" d="M15 69C0 69 1 44 9 49Q17 34 20 53C28 48 29 63 15 69Z"/>
+<g class="arm" id="wave"><path d="M123 83Q151 81 149 54" fill="none" stroke-width="8"/><path fill="white" d="M148 63C134 61 131 39 141 46Q145 27 152 40Q165 41 157 59Z"/></g><path fill="#ff6256" d="M56 137Q51 118 36 121C13 125 17 147 30 146L53 144ZM105 137Q111 118 128 121C149 126 145 147 132 146L108 144Z"/>
+<path stroke="white" stroke-width="3" d="M26 139L48 137M115 137L136 139M35 127L39 131M122 131L126 127"/>
+<g transform="translate(81 68) rotate(-7)">
+<path fill="#fff9e8" d="M0 -61L52.83 -30.5V30.5L0 61L-52.83 30.5V-30.5Z"/>
+<path fill="white" d="M0 0V61L-52.83 30.5V-30.5Z"/>
+<path fill="#cce7ff" d="M0 0L52.83 -30.5V30.5L0 61Z"/>
+<path d="M-43 -29L0 -53L42 -29" fill="none" stroke="white" stroke-width="5"/>
+<g stroke="none" fill="#ff584e"><ellipse cy="-30.5" rx="15" ry="8.7"/>
+<g transform="matrix(.866 -.5 0 1 0 0)">
+<circle cx="16" cy="16" r="7"/><circle cx="45" cy="45" r="7"/><circle cx="30.5" cy="30.5" r="7"/>
+</g></g>
+<g transform="matrix(.866 .5 0 1 -52.83 -30.5)">
+<g fill="#102747" stroke="none"><ellipse cx="14" cy="23" rx="5" ry="7"/><ellipse cx="46" cy="23" rx="5" ry="7"/></g>
+<path d="M13 21h.4M45 21h.4" stroke="white" stroke-width="3"/>
+<path d="M20 32Q31 35 41 32C40 51 21 51 20 32Z" fill="#f75c53" stroke-width="3"/>
+<path d="M9 35h5M46 35h5" stroke="#ff9588" stroke-width="6"/>
+</g></g></g></svg><div id="cards" class="back" aria-live="polite"><div class="tile">?</div></div></div>
 <button class="gold" id="draw">✦ 抽籤 ✦</button><button id="exit" hidden>退出</button>
 <div class="actions" id="tools"><button id="host" class="green">主持人模式</button><button id="print">列印結果</button><button class="red" id="clear">清除紀錄</button></div></section></div>
 <section class="panel" id="history"><div class="row between"><h2>抽籤紀錄</h2><small id="rounds"></small></div><ol id="records"></ol></section>
@@ -197,7 +255,7 @@ box-shadow:0 4px var(--ink),0 9px 14px #15284d45,inset 0 0 0 5px white}
 const API = "https://script.google.com/macros/s/AKfycbzCI-bFFVR5-ZxDug7FX9Uurh2hDTZtnXg_9O_8bLJ19-3nigUDweATuHNMors6_Gqh/exec";
 const $=id=>document.getElementById(id), btn=(id,fn)=>$(id).onclick=fn;
 const make=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;return el};
-const sample=()=>['五年一班','五年二班','五年三班','五年四班'].map((name,i)=>({name,rows:Array.from({length:13},(_,k)=>['林陳張李'[i]+['小晴','子安','樂樂','小雨','小星','柏宇','小樹','小夏','阿飛','思涵','小米','星宇','晨晨'][k],k%2?'組員':'組長',k%3?'美術組':'自然組'])}));
+const sample=()=>Array.from('一二三四五六').flatMap(g=>Array.from('一二三四',n=>g+'年'+n+'班')).map((name,i)=>({name,rows:Array.from({length:13},(_,k)=>['林陳張李許鄭何王江周蘇羅黃吳洪徐賴劉戴趙蔡楊葉潘'[i]+['小晴','子安','樂樂','小雨','小星','柏宇','小樹','小夏','阿飛','思涵','小米','星宇','晨晨'][k],k%2?'組員':'組長',k%3?'美術組':'自然組'])}));
 let epoch=0,token='',trial=false,until=0,renewTimer,cutoff,toastTimer,loading=false,source=-1,groups=[],chosen=new Set(),used=new Set(),historyRows=[],pool=[],pending=[],phase='idle',run=0,context,anim,frame;
 const prefs=['unique','manual','t1','t2','party','sound','volume','speed','count'];
 function clamp(){ $('count').value=Math.max(1,Math.min(10,Math.floor(+$('count').value||1))) }
@@ -228,7 +286,7 @@ async function renew(){
 function end(msg,leaving=false){
   const last=token;epoch++;token='';until=0;trial=false;loading=false;clearInterval(renewTimer);clearTimeout(cutoff);
   if(last)api('logout',{token:last}).catch(()=>{if(!leaving&&$('app').hidden)$('message').textContent='本機已登出，未確認後端撤銷。請關閉頁面。'});
-  presenter(false);groups=[];chosen.clear();source=-1;$('source').replaceChildren();$('groups').replaceChildren();reset();
+  presenter(false);groups=[];chosen.clear();source=-1;$('source').replaceChildren();$('groups').replaceChildren();resetSearch();reset();
   $('app').hidden=true;$('login').hidden=false;$('pw').value='';$('note').textContent='';$('note').hidden=true;$('message').textContent=msg;$('sign').disabled=$('demo').disabled=false;
   if(context){context.close().catch(()=>{});context=null}
 }
@@ -242,7 +300,7 @@ async function start(isDemo){
   if($('sign').disabled)return;
   const id=++epoch;$('sign').disabled=$('demo').disabled=true;$('message').textContent='驗證中…';
   try{
-    const r=isDemo?{sources:['五年級範例名單']}:await api('login',{password:$('pw').value});
+    const r=isDemo?{sources:['全校範例名單']}:await api('login',{password:$('pw').value});
     if(id!==epoch){if(r.token)api('logout',{token:r.token}).catch(()=>{});return}
     if(!isDemo&&(!r.token||!r.ttl||!r.sources?.length))throw 'NETWORK';
     trial=isDemo;token=r.token||'';$('pw').value='';
@@ -271,7 +329,7 @@ async function load(){
       if(same?prev.includes(g.name):(!trial||j<2))chosen.add(j);
       const b=make('button',g.name+' · '+g.rows.length);b.onclick=()=>{chosen.has(j)?chosen.delete(j):chosen.add(j);update()};return b;
     }));
-    reset();if(innerWidth<=760)$('settings').open=false;
+    resetSearch();reset();if(innerWidth<=760)$('settings').open=false;
   }catch(e){
     if(id!==epoch)return;
     if(e==='AUTH'){end(messages.AUTH);return}
@@ -280,7 +338,45 @@ async function load(){
   }finally{if(id===epoch){loading=false;update()}}
 }
 $('source').onchange=load;btn('refresh',load);
-btn('all',()=>{groups.forEach((g,i)=>chosen.add(i));update()});btn('none',()=>{chosen.clear();update()});
+// 篩選不直接改變抽籤池。只選依可見清單取代，加入與移除則保留其他群組。
+const norm=x=>x.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+function gradeOf(name){
+  const m=norm(name).match(/^(?:國小|小學|小)?([一二三四五六1-6])(?:年|班|[甲乙丙丁戊己庚辛壬癸]|[-_.之]|\d{2}(?:班|$)|$)/);
+  return m?('一二三四五六'.indexOf(m[1])+1||Number(m[1])):0;
+}
+let shown=[];
+function resetSearch(){
+  $('find').value='';$('grade').replaceChildren(new Option('全年級',''));
+  const values=new Set(groups.map(g=>gradeOf(g.name)));
+  for(const i of [1,2,3,4,5,6,0])if(values.has(i))$('grade').add(new Option(i?'一二三四五六'[i-1]+'年級':'其他',String(i)));
+  $('grade').hidden=values.size<2;
+  $('picked').setAttribute('aria-pressed','false');$('groups').scrollTop=0;
+}
+function filterGroups(){
+  const query=norm($('find').value),grade=$('grade').value,picked=$('picked').getAttribute('aria-pressed')==='true';
+  shown=[];
+  groups.forEach((g,i)=>{
+    const hit=(!picked||chosen.has(i))&&(!query||norm(g.name).includes(query))&&(!grade||gradeOf(g.name)===Number(grade));
+    $('groups').children[i].hidden=!hit;
+    if(hit)shown.push(i)
+  });
+  const active=!!(query||grade||picked);
+  $('unfilter').hidden=!active;$('only').hidden=!active;
+  $('all').textContent=active?'加入這些':'全部選取';
+  $('none').textContent=active?'移除這些':'取消全選';
+  $('only').textContent='只選這 '+shown.length+' 組';
+  for(const id of ['all','none','only'])$(id).disabled=!shown.length;
+  $('empty').hidden=!!shown.length||!groups.length;
+  $('picked').textContent=picked?'✓ 已選 '+chosen.size:'已選 '+chosen.size;
+  $('stats').textContent='已選 '+chosen.size+' / '+groups.length+' 組';
+}
+function searchChange(){filterGroups();$('groups').scrollTop=0}
+$('find').oninput=searchChange;$('grade').onchange=searchChange;
+btn('unfilter',()=>{resetSearch();filterGroups()});
+btn('picked',()=>{$('picked').setAttribute('aria-pressed',$('picked').getAttribute('aria-pressed')==='true'?'false':'true');searchChange()});
+btn('only',()=>{chosen=new Set(shown);update();toast('已只保留 '+chosen.size+' 組，共 '+pool.length+' 人可抽')});
+btn('all',()=>{shown.forEach(i=>chosen.add(i));update()});
+btn('none',()=>{shown.forEach(i=>chosen.delete(i));update()});
 for(const k of prefs)$(k).onchange=()=>{clamp();save();update()};
 for(const [key,n] of [['plus',1],['minus',-1]])btn(key,()=>{$('count').value=+$('count').value+n;clamp();save()});
 function update(){
@@ -293,14 +389,14 @@ function update(){
       if(!$('unique').checked||!used.has(id))pool.push({id,name,tag:[g.name,$('t1').checked&&t1,$('t2').checked&&t2].filter(Boolean).join('｜')});
     })
   });
-  $('stats').textContent=chosen.size+' / '+groups.length+' 組';$('pool').textContent=trial?'範例 · '+pool.length+' 人':'抽籤池 '+pool.length+' 人';
+  filterGroups();$('pool').textContent=trial?'範例 · '+pool.length+' 人':'抽籤池 '+pool.length+' 人';
   $('options').disabled=loading||phase!=='idle';$('clear').disabled=$('print').disabled=loading||!historyRows.length||phase!=='idle';
   $('host').disabled=loading||!pool.length||phase!=='idle';
   $('draw').disabled=loading||phase==='rolling'||!pool.length;
   $('draw').textContent=loading?'更新名單中…':phase==='rolling'?'洗牌中…':phase==='ready'?'點一下，揭曉！':!groups.length?'請先載入名單':!total?'請勾選群組':!pool.length?'抽籤池已抽完':historyRows.length?'再抽一次':'✦ 抽籤 ✦';
   $('rounds').textContent='共 '+historyRows.length+' 次';
 }
-function clearFX(){clearDeck();cancelAnimationFrame(frame);document.querySelector('canvas').hidden=true;anim?.cancel()}
+function clearFX(){stopShuffle();clearDeck();cancelAnimationFrame(frame);document.querySelector('canvas').hidden=true;anim?.cancel()}
 function back(){
   $('cards').replaceChildren(make('div','?'));$('cards').firstChild.className='tile';$('cards').className='back';$('cards').style.removeProperty('--cols');$('arena').className='';
 }
@@ -335,8 +431,65 @@ function tone(hz,len=.12,delay=0,kind='sine'){
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // 每一張牌有自己的位置、正反轉角與疊放順序。小螢幕依舞台可用空間縮放。
+const cyclesFor=ms=>ms<2000?1:ms>5000?5:3;
+let rustle;
+// 以牌面滑動、牌緣回彈和整疊落桌三種聲音合成一段，避免計時器逐聲觸發造成漂移。
+function shuffleTrack(ctx,ms){
+  const seconds=ms/1000,rate=ctx.sampleRate,track=ctx.createBuffer(2,Math.ceil(rate*seconds),rate);
+  const left=track.getChannelData(0),right=track.getChannelData(1);
+  function stroke(start,len,level,pan,kind){
+    const a=Math.sqrt((1-pan)/2)*level,b=Math.sqrt((1+pan)/2)*level;
+    let low=0,mid=0,prev=0;
+    const f=kind===2?172:610+Math.random()*220;
+    for(let i=0,j=Math.floor(start*rate);i<len*rate&&j<left.length;i++,j++){
+      const t=i/rate,u=t/len,noise=Math.random()*2-1;
+      low+=.055*(noise-low);mid+=.46*(noise-mid);
+      const edge=mid-low,grain=edge-prev;prev=edge;
+      const rub=(edge*.82+grain*.18)*Math.sin(Math.PI*u)*(.88+.12*Math.sin(t*510));
+      const body=Math.sin(2*Math.PI*f*t*(1-.16*u));
+      const hit=(kind===2?(.52*body+.6*low+.44*edge):(.24*body+1.05*edge+.24*grain))*Math.exp(-5.6*u)*Math.min(1,t*1600);
+      const x=kind===0?rub:hit;
+      left[j]+=x*a;right[j]+=x*b;
+    }
+  }
+  function riffle(t,len,dir,n){
+    stroke(t,len,.34,dir*.3,0);
+    for(let j=0;j<n;j++){
+      const v=j/(n-1);
+      stroke(t+len*(.04+.8*v**1.18),.024+.019*Math.random(),.44+.25*Math.random(),dir*(v-.5),1);
+    }
+  }
+  riffle(.012,Math.min(.30,seconds*.108),1,8);
+  const cycles=cyclesFor(ms);
+  const at=beat=>seconds*(.115+.605*(1-(1-beat/cycles)**(1/1.32)));
+  for(let k=0;k<cycles;k++){
+    const t=at(k),dt=at(k+1)-t,dir=k%2?1:-1;
+    stroke(t,dt*.52,.38,dir*.42,0);
+    stroke(t+dt*.07,.057,.46,dir*.28,1);
+    riffle(t+.44*dt,Math.min(.48,dt*.56),-dir,ms<2000?10:14);
+    stroke(t+dt-.022,.085,.44,0,2);
+  }
+  stroke(seconds*.73,seconds*.094,.33,0,0);
+  stroke(seconds*.785,.06,.71,-.12,1);
+  stroke(seconds*.855,.114,.87,0,2);
+  stroke(seconds*.855+.026,.046,.39,.08,1);
+  for(const ch of [left,right])for(let i=0;i<ch.length;i++)ch[i]=.92*Math.tanh(ch[i]*1.68);
+  return track;
+}
+function playShuffle(ms){
+  if(!context||!$('sound').checked||!+$('volume').value)return;
+  try{
+    const src=context.createBufferSource(),gain=context.createGain();
+    src.buffer=shuffleTrack(context,ms);gain.gain.value=+$('volume').value/100;
+    src.connect(gain).connect(context.destination);src.start();rustle=src;
+    src.onended=()=>{src.disconnect();gain.disconnect();if(rustle===src)rustle=null};
+  }catch{ /* 音訊裝置無法播放時仍可抽籤 */ }
+}
+function stopShuffle(){if(rustle){rustle.stop();rustle=null}}
+
 let deckFrame=0;
 function clearDeck(){
+  $('buddy').style.removeProperty('transform');$('wave').style.removeProperty('transform');
   cancelAnimationFrame(deckFrame);$('deck')?.remove();$('arena').classList.remove('shuffling')
 }
 function shuffle(duration,serial){
@@ -346,7 +499,7 @@ function shuffle(duration,serial){
     const el=make('div','');el.className='playing';el.style.setProperty('--hue',[212,164,347,266,193,32,229][i]);
     el.append(make('span','✦'));deck.append(el);return el
   });
-  const cycles=duration<2000?1:duration>5000?5:3;
+  const cycles=cyclesFor(duration);
   const start=performance.now(),pi=Math.PI,clip=x=>Math.min(1,Math.max(0,x)),ease=x=>.5-.5*Math.cos(pi*clip(x));
   function move(now){
     if(serial!==run||phase!=='rolling')return;
@@ -355,6 +508,9 @@ function shuffle(duration,serial){
     const spread=ease(t/.115),gather=ease((t-.72)/.15);
     const u=clip((t-.115)/.605),beat=cycles*(1-Math.pow(1-u,1.32));
     const cut=Math.sin(beat*pi),flutter=Math.sin(beat*pi*2),last=ease((t-.83)/.09);
+    const hop=Math.pow(Math.abs(cut),1.6),squeeze=1-hop;
+    $('buddy').style.transform='translate('+ (cut*14)+'%,'+(-28*hop-6*spread+7*gather)+'%) rotate('+(cut*18-6)+'deg) scale('+(1+.07*squeeze)+','+(.92+.15*hop)+')';
+    $('wave').style.transform='rotate('+(-16+flutter*35)+'deg)';
     nodes.forEach((el,i)=>{
       const k=(i-3)/3,dir=i%2?1:-1;
       const depth=Math.cos(beat*pi+i*.46);
@@ -384,23 +540,13 @@ function draw(){
   if(n<+$('count').value)toast('剩下 '+n+' 人，本次全部抽出。');
   clearFX();back();phase='rolling';update();const serial=++run;
   const duration=reduced.matches?420:+$('speed').value;
-  const steps=duration<2000?8:duration>5000?28:21;
-  const begin=performance.now();if(!reduced.matches)shuffle(duration,serial);
-  function step(i){
+  if(!reduced.matches){playShuffle(duration);shuffle(duration,serial)}
+  setTimeout(()=>{
     if(serial!==run)return;
-    if(i===steps){clearDeck();
-      if($('manual').checked){phase='ready';$('arena').className='ready';update();tone(988,.5)}
-      else reveal();
-      return
-    }
-    const p=(i+1)/steps,end=duration*(.48*p+.52*p**6),delay=Math.max(0,begin+end-performance.now());
-    if(!reduced.matches){
-      if(i>=steps-3){tone(196+(steps-i)*44,.36);tone(392,.17,.04,'triangle')}
-      else tone([523,659,784,880,784,659][i%6],.13,0,'triangle')
-    }
-    setTimeout(()=>step(i+1),delay)
-  }
-  step(0)
+    stopShuffle();clearDeck();
+    if($('manual').checked){phase='ready';$('arena').className='ready';update();tone(988,.5)}
+    else reveal();
+  },duration)
 }
 btn('draw',draw);btn('arena',()=>{if(phase==='ready')draw()});
 function reveal(){
