@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src data: 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>抽籤趣 PickJoy v1.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='85' font-size='86'%3E🎲%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#11294b;--teal:#007d70;--line:3px solid var(--ink);--paper:#fffefa;color:var(--ink);font:700 17px/1.45 "Arial Rounded MT Bold","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body{margin:0;background:linear-gradient(transparent 95%,#ffffff36 95%) 0 0/32px 32px,linear-gradient(90deg,transparent 95%,#ffffff36 95%) 0 0/32px 32px,linear-gradient(#87d5ff,#def8ff 70%,#a2df9f) fixed;min-height:100svh}
+#scene{position:fixed;bottom:0;width:100%;height:auto;min-width:800px;left:50%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,42px);letter-spacing:-.04em;font-weight:1000}h1 em{color:#00685e;font-size:.78em}small{font-size:12px;color:#48657e}
+button,select,input{font:inherit;color:inherit;cursor:pointer;min-width:0;touch-action:manipulation}
+button,select,input:not([type=checkbox],[type=range]){border:2px solid var(--ink);border-radius:15px;background:white;padding:9px 14px;min-height:46px}
+button{box-shadow:0 3px var(--ink);transition:transform .13s,filter .13s;font-weight:900}
+button:enabled:hover{filter:brightness(1.045);transform:translateY(-2px)}
+button:enabled:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.58;cursor:default}button.green,.on{background:var(--teal);color:white}
+.red{color:#b4273b;border-color:#be3140;box-shadow:0 3px #8d2638}
+button.gold{background:linear-gradient(#ffdd4b,#ffbf05);border:var(--line);border-radius:24px;box-shadow:inset 0 5px #fff6, inset 0 -6px #e99c00,0 5px var(--ink);font-size:clamp(26px,4.2vh,52px);padding:8px 24px;letter-spacing:.06em}
+.row,header,.actions,.choices{display:flex;align-items:center;gap:12px}
+header,.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+main{max-width:1500px;margin:auto;padding:16px clamp(12px,3vw,50px) 36px}
+header{padding:0 0 16px}
+.mascot{width:84px;height:auto;overflow:visible}
+.panel{background:var(--paper);border:var(--line);border-radius:28px;box-shadow:0 6px 0 #15284d,0 12px 0 #264b7920;padding:clamp(16px,2vw,28px)}
+#login{display:grid;min-height:100svh;place-items:center;padding:20px}
+form{width:min(100%,410px);text-align:center;display:grid;gap:17px}
+form .mascot{width:135px;margin:auto;animation:bob 3s ease-in-out infinite}
+form label{text-align:left}form input{width:100%;margin-top:6px;cursor:text!important}
+form .gold{font-size:24px!important}#message,.warn{color:#ab243a}
+#layout{display:grid;grid-template-columns:clamp(340px,32vw,445px) 1fr;gap:clamp(18px,3vw,50px)}
+summary{cursor:pointer;font-size:1.22rem;font-weight:900}
+summary::marker{color:var(--teal)}
+fieldset{padding:0;margin:0;min-width:0;border:none;display:grid;gap:15px}
+#groups,.switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:3px 4px 6px}
+#groups{max-height:205px;overflow:auto}
+#groups button{overflow-wrap:anywhere;font-size:16px;padding:7px 3px;border-radius:13px}
+#groups .on:before{content:'✓ ';font-weight:900}
+.link{box-shadow:none;border:none;font-size:15px;padding:0 5px;min-height:36px;color:var(--teal);background:none}
+.switches{padding:13px 0;border-block:1px solid #c8d6e3;gap:12px 20px}
+.switches label{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:16px}
+input[type=checkbox]{appearance:none;width:43px;height:26px;background:#abbccc;border-radius:30px;padding:3px;margin:0}
+input[type=checkbox]:before{content:'';display:block;height:20px;width:20px;border-radius:50%;background:white;transition:.2s;box-shadow:0 1px 3px #1235}
+input:checked{background:var(--teal)}input:checked:before{transform:translateX(17px)}
+input[type=range]{accent-color:var(--teal);width:100px}
+#count{width:58px;text-align:center;padding:3px;appearance:textfield}#count::-webkit-inner-spin-button{appearance:none}
+#stage{display:flex;flex-direction:column;gap:18px;min-width:0;padding-bottom:9px;min-height:74svh}
+#arena{position:relative;flex:1;display:grid;place-items:center;min-height:300px;isolation:isolate;perspective:1100px;cursor:default}
+#pool{position:absolute;top:0;right:0;border:2px solid;border-radius:40px;background:#fff8d7;padding:6px 16px;z-index:3}
+#cards{position:absolute;inset:10% 5% 4%;display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px;perspective:1200px}
+.tile{background:linear-gradient(150deg,#fff,#fff9e5);box-shadow:inset 0 0 0 6px white,0 6px 0 #8999d6,0 9px 0 var(--ink);border:4px solid;border-radius:clamp(15px,2vw,35px);display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;min-height:0;min-width:0;padding:4%;text-align:center;container-type:size}
+.tile b{font-size:min(53cqh,24cqw);line-height:1.2;font-weight:1000;white-space:nowrap}
+.tile span{font-size:min(11cqh,6cqw);background:var(--teal);border-radius:1em;padding:0 .65em;color:white;max-width:100%;overflow-wrap:anywhere;line-height:1.3}
+.tile i{font-style:normal;color:#77500d;font-size:min(10cqh,5cqw)}
+#cards.back{inset:16% 27% 8%;animation:bob 3.2s ease-in-out infinite}
+.back .tile{font:bold min(32vh,20vw)/1 Arial;color:#ffcb15;-webkit-text-stroke:5px var(--ink);text-shadow:0 7px var(--ink);transform:rotate(5deg)}
+.back:after,.back:before{content:'';position:absolute;inset:0;transform:rotate(-13deg);background:#aabafe;border:4px solid var(--ink);border-radius:30px;z-index:-2;box-shadow:0 5px var(--ink)}
+.back:after{background:#fff3c0;transform:rotate(-5deg)}
+#buddy{position:absolute;width:26%;left:7%;top:32%;transform:rotate(-24deg);transition:.4s;z-index:-3}
+#arena.win #buddy{left:84%;width:17%;top:72%;transform:rotate(15deg);animation:bob 1.4s infinite;z-index:2;pointer-events:none}
+#arena.win:before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(#fff9 0deg 8deg,transparent 8deg 19deg);mask-image:radial-gradient(black,transparent 72%);z-index:-4}
+#arena.win #cards{right:10%}
+@keyframes bob{50%{translate:0 -9px}}
+#arena.ready{cursor:pointer}#arena.ready .tile{background:#fff3c1}
+.actions{justify-content:center}.actions>*{flex:1;min-height:54px;padding:8px 5px;font-size:clamp(16px,1.5vw,24px)}
+#history{margin-top:32px}#history ol{padding:0;list-style:none}li{padding:14px 0;border-top:1px solid #ccdbe8;overflow-wrap:anywhere}li strong{color:var(--teal);display:block}
+#note{position:fixed;z-index:12;top:12px;left:50%;transform:translateX(-50%);background:#152947;color:white;padding:12px 20px;border-radius:20px;width:max-content;max-width:94vw;text-align:center}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:6}
+body.host header,.host #settings,.host #pool,.host #tools{display:none}
+.host main{max-width:none;padding-top:0}.host #layout{display:block}
+.host #stage{height:100dvh;min-height:330px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr auto;gap:12px 22px;padding:0 0 max(20px,env(safe-area-inset-bottom))}
+.host #arena{grid-column:1/-1;min-height:0}.host #cards:not(.back){inset:4% 9% 5% 4%}
+.host #draw{justify-self:end;min-width:48%;height:100%}.host #exit{justify-self:start;min-width:46%;border:var(--line);font-size:clamp(22px,3.5vh,44px);border-radius:22px;box-shadow:0 5px var(--ink)}
+.host #cards.back{inset:12% 30% 10%}.host .back .tile{font-size:min(42vh,26vw)}
+.host #buddy{width:23%;left:14%}
+@media(max-width:980px){:root{font-size:16px}#layout{grid-template-columns:315px 1fr;gap:12px}.row{gap:7px}.actions{gap:7px}.panel{padding:15px}.switches{gap:10px}.actions button{font-size:15px}.mascot{width:60px}main{padding-inline:12px}}
+@media(max-width:760px){#layout{display:block}#stage{min-height:60svh;gap:14px;padding-top:15px}header .mascot{width:46px}header small,#verified{display:none}header{gap:4px}header button{padding:5px 10px}#pool{font-size:14px}#cards{gap:7px;inset-inline:1%}.tile{border-width:3px}.back .tile{font-size:32vw;-webkit-text-stroke:3px}.host #cards.back{inset:24% 20%}.host .back .tile{font-size:37vw}.host #stage{gap:10px}.host #draw,.host #exit{width:100%;padding:9px 2px;font-size:22px}.host #buddy{left:0;top:26%}.actions button{font-size:clamp(13px,3.8vw,17px);padding:6px 1px}#settings:not([open])+#stage{min-height:calc(100svh - 180px)}#arena.win #buddy{top:88%;width:13%}.host #arena.win #buddy{top:83%}#groups{max-height:172px}}
+@media(max-height:510px){.host #cards.back{inset:15% 32%}.host .back .tile{font-size:34vh}.host #stage{min-height:280px}.host #arena.win #buddy{width:12%;top:65%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body,main,.panel{background:white;padding:0;border:0;box-shadow:none;margin:0}#layout,header,#scene,canvas,#note,#login,button{display:none!important}#history{margin:0}li{break-inside:avoid}}
+
+.back .tile{border-color:var(--ink)}
+#cards.many{gap:13px 9px}
+.many .tile{box-shadow:0 3px #8aa1d9,0 5px var(--ink);padding:2%;border-radius:16px;border-width:3px}
+#arena.win:has(.many) #buddy{display:none}
+#arena.win #cards.many{right:2%;left:2%;top:max(53px,10%)}
+.host #arena.win #cards.many{inset:4% 1%}
+button:disabled{opacity:1;color:#556477;background:#eef3f6;box-shadow:0 2px #43516a}
+#stage:has(.many) #arena{min-height:394px}
+.host #stage:has(.many) #arena{min-height:0}
+@media(min-width:761px) and (max-height:750px){header{padding-bottom:6px}header .mascot{width:55px}fieldset{gap:8px}#settings{padding:14px}.switches{padding:8px 0}#groups{max-height:125px}}
+@media(max-width:760px){
+  .host #cards:not(.back){inset:12% 3%}
+  .host #arena.win #buddy{top:87%;left:78%;width:19%}
+  #arena.win #cards{top:46px}
+  #stage:has(.many) #arena{min-height:480px}
+  #cards.many{gap:10px 6px}
+  .many .tile{border-radius:12px;border-width:2px}
+  #settings[open]+#stage{min-height:70svh}
+  #settings[open]{margin-bottom:8px}
+}
+@media(max-height:510px){.host #arena.win #cards:not(.back){inset:3% 6% 5%}.host #arena.win #buddy{top:62%;left:88%;width:11%}.host #arena.win #cards.many{inset:3% 0 5%}}
+@media print{body.host #layout{display:none!important}#history{display:block}}
+
+@media(max-width:760px) and (orientation:portrait){
+#cards.back,.host #cards.back{inset:21% 20% 20% 24%}
+#buddy,.host #buddy{width:30%;left:2%;top:33%}
+#arena.win #cards:not(.many),.host #arena.win #cards:not(.many){inset:16% 1% 17%}
+#arena.win #buddy,.host #arena.win #buddy{top:76%;left:68%;width:28%}
+#login{padding:14px}
+form{gap:14px}
+}
+@media(min-width:761px) and (orientation:portrait){#cards.back{inset:22% 15% 22% 22%}#buddy{left:0}.host #cards.back{inset:18% 18% 18% 24%}.host #buddy{left:5%}}
+
+#arena.shuffling #cards{visibility:hidden}
+#arena.shuffling #buddy{transform:rotate(-18deg) scale(.72);opacity:.48}
+#deck{position:absolute;inset:10% 0 2%;perspective:1150px;overflow:clip;pointer-events:none}
+.host #deck{inset:1% 0}
+.playing{position:absolute;left:50%;top:50%;display:grid;place-items:center;will-change:transform;container-type:size;
+border:3px solid var(--ink);border-radius:10% / 8%;color:#fff4b2;
+background:repeating-conic-gradient(from 45deg,#ffffff17 0 25%,transparent 0 50%) 0 0/28px 28px,linear-gradient(140deg,hsl(var(--hue) 86% 65%),hsl(var(--hue) 82% 41%));
+box-shadow:0 4px var(--ink),0 9px 14px #15284d45,inset 0 0 0 5px white}
+.playing:before{content:'';position:absolute;inset:8%;border:2px solid #ffffffbb;border-radius:8%}
+.playing span{display:grid;place-items:center;font:900 47cqw/1 sans-serif;color:#ffda39;background:#fff;border:3px solid var(--ink);width:64cqw;height:64cqw;border-radius:50%;text-shadow:0 3px var(--ink);-webkit-text-stroke:2px var(--ink)}
+.playing:after{content:'✦';position:absolute;top:7%;left:11%;font-size:14cqw}
+#cards:not(.back):not(.many) .tile{padding:1.5%;gap:clamp(6px,1.4vh,20px)}
+.tile b{line-height:1.13}
+.tile span{line-height:1.42}
+#arena.win #buddy{left:87%;width:13%;top:73%}
+@media(max-width:760px) and (orientation:portrait){#arena.win #buddy,.host #arena.win #buddy{top:80%;left:75%;width:22%}}
+@media(max-height:510px){.host #arena.win #buddy{top:65%;left:91%;width:9%}}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="die" viewBox="0 0 162 154">
+<g stroke="#102747" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M54 103L45 130M103 106L115 131M40 83Q14 86 13 61M123 83Q151 81 149 54" fill="none" stroke-width="8"/>
+<path fill="#fff" d="M15 69C0 69 1 44 9 49Q17 34 20 53C28 48 29 63 15 69ZM148 63C134 61 131 39 141 46Q145 27 152 40Q165 41 157 59Z"/>
+<path fill="#ff6256" d="M56 137Q51 118 36 121C13 125 17 147 30 146L53 144ZM105 137Q111 118 128 121C149 126 145 147 132 146L108 144Z"/>
+<path stroke="white" stroke-width="3" d="M26 139L48 137M115 137L136 139M35 127L39 131M122 131L126 127"/>
+<g transform="translate(81 68) rotate(-7)">
+<path fill="#fff9e8" d="M0 -61L52.83 -30.5V30.5L0 61L-52.83 30.5V-30.5Z"/>
+<path fill="white" d="M0 0V61L-52.83 30.5V-30.5Z"/>
+<path fill="#cce7ff" d="M0 0L52.83 -30.5V30.5L0 61Z"/>
+<path d="M-43 -29L0 -53L42 -29" fill="none" stroke="white" stroke-width="5"/>
+<g stroke="none" fill="#ff584e"><ellipse cy="-30.5" rx="15" ry="8.7"/>
+<g transform="matrix(.866 -.5 0 1 0 0)">
+<circle cx="16" cy="16" r="7"/><circle cx="45" cy="45" r="7"/><circle cx="30.5" cy="30.5" r="7"/>
+</g></g>
+<g transform="matrix(.866 .5 0 1 -52.83 -30.5)">
+<g fill="#102747" stroke="none"><ellipse cx="14" cy="23" rx="5" ry="7"/><ellipse cx="46" cy="23" rx="5" ry="7"/></g>
+<path d="M13 21h.4M45 21h.4" stroke="white" stroke-width="3"/>
+<path d="M20 32Q31 35 41 32C40 51 21 51 20 32Z" fill="#f75c53" stroke-width="3"/>
+<path d="M9 35h5M46 35h5" stroke="#ff9588" stroke-width="6"/>
+</g></g></g></symbol>
+<symbol id="cloud" viewBox="0 0 170 60"><path fill="#fff" d="M8 55Q-1 24 35 27C41 -8 98 -8 106 24Q141 10 144 38Q167 36 167 55Z"/></symbol>
+</defs></svg>
+<svg id="scene" viewBox="0 0 1440 700" aria-hidden="true">
+<use href="#cloud" x="20" y="50" width="230" height="95"/><use href="#cloud" x="1110" y="165" width="330" height="135"/><use href="#cloud" x="620" y="210" width="170" height="75"/>
+<path fill="#69c596" d="M0 496Q100 375 280 536T650 520T1020 520T1440 448V700H0Z"/>
+<ellipse fill="#bbec7b" cx="700" cy="710" rx="1000" ry="180"/>
+<ellipse fill="none" stroke="#fd9276" stroke-width="50" cx="790" cy="697" rx="692" ry="128"/>
+<ellipse fill="none" stroke="#fffaf0" stroke-width="4" cx="790" cy="697" rx="692" ry="128"/>
+<g stroke="#345077" stroke-width="4" stroke-linejoin="round"><path fill="#fff4c7" d="M10 570H310V671H10Z"/><path fill="#ff826a" d="M0 570L30 540H292L320 570ZM162 470V428L210 440L162 453"/>
+<path stroke="#79c6e8" stroke-width="53" stroke-dasharray="20 13" d="M26 613H300"/>
+<path fill="#ffe3a4" d="M116 670V510L162 475L208 510V670Z"/><path fill="#ff7458" d="M96 510L162 458L225 510L214 518L162 480L106 519Z"/><circle cx="162" cy="533" r="21" fill="white"/><path d="M162 519V533L174 539M143 670V604H181V670" fill="#7fc7e4"/></g>
+<path fill="#44ae75" d="M0 632Q60 581 105 665Q190 638 255 690Q309 581 391 679L450 700H0ZM1150 700Q1180 633 1250 660Q1315 571 1370 637Q1410 582 1440 600V700Z"/>
+</svg>
+<div id="login"><form class="panel" id="gate" method="post"  autocomplete="on">
+<svg class="mascot" viewBox="0 0 162 154"><use href="#die"/></svg>
+<h1>抽籤趣 <em>PickJoy</em> <small>v1.0</small></h1>
+<input name="username" autocomplete="username" value="PickJoy" readonly hidden>
+<label>名單存取碼<input id="pw" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="請輸入存取碼"></label>
+<button class="gold" id="sign">驗證並進入</button><div id="message" role="status" style="font-size:15px">共用電腦請勿儲存密碼</div>
+<button type="button" id="demo">使用範例名單體驗</button></form></div>
+<main hidden id="app">
+<header><div class="row"><svg class="mascot" viewBox="0 0 162 154"><use href="#die"/></svg><h1>抽籤趣 <em>PickJoy</em> <small>v1.0</small></h1></div><div class="row"><span id="verified"></span><button id="logout">登出</button></div></header>
+<div id="layout">
+<details class="panel" id="settings" open><summary>名單與抽籤設定</summary>
+<fieldset id="options"><div class="row" style="margin-top:14px"><select id="source" class="grow" aria-label="名單來源"></select><button id="refresh" aria-label="更新名單" title="更新名單">↻ 更新</button></div>
+<details open><summary style="font-size:1rem">群組選擇 <small id="stats"></small></summary>
+<div class="row between"><button class="link" id="all">全部選取</button><button class="link" id="none">取消全選</button></div><div id="groups"></div></details>
+<div class="row between">一次抽幾人<div class="row"><button id="minus" aria-label="減少人數">−</button><input type="number" min="1" max="10" value="1" id="count" aria-label="人數"><button id="plus" aria-label="增加人數">＋</button></div></div>
+<div class="switches">
+<label>不重複<input id="unique" type="checkbox" checked></label><label>手動揭曉<input id="manual" type="checkbox"></label>
+<label>職稱 1<input id="t1" type="checkbox" checked></label><label>職稱 2<input id="t2" type="checkbox" checked></label>
+<label>彩帶<input id="party" type="checkbox" checked></label><label>音效<input id="sound" type="checkbox" checked></label>
+</div>
+<div class="row between"><select id="speed" aria-label="抽籤節奏"><option value="1500">快速</option><option selected value="4700">經典</option><option value="7000">隆重</option></select><label class="row">音量<input id="volume" type="range" value="70" aria-label="音量"></label></div>
+</fieldset></details>
+<section id="stage"><div id="arena"><div id="pool"></div><svg id="buddy" class="mascot" viewBox="0 0 162 154"><use href="#die"/></svg><div id="cards" class="back" aria-live="polite"><div class="tile">?</div></div></div>
+<button class="gold" id="draw">✦ 抽籤 ✦</button><button id="exit" hidden>退出</button>
+<div class="actions" id="tools"><button id="host" class="green">主持人模式</button><button id="print">列印結果</button><button class="red" id="clear">清除紀錄</button></div></section></div>
+<section class="panel" id="history"><div class="row between"><h2>抽籤紀錄</h2><small id="rounds"></small></div><ol id="records"></ol></section>
+</main><div id="note" role="status" hidden></div><canvas hidden></canvas>
+<script>
+'use strict';
+const API = "https://script.google.com/macros/s/AKfycbzCI-bFFVR5-ZxDug7FX9Uurh2hDTZtnXg_9O_8bLJ19-3nigUDweATuHNMors6_Gqh/exec";
+const $=id=>document.getElementById(id), btn=(id,fn)=>$(id).onclick=fn;
+const make=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;return el};
+const sample=()=>['五年一班','五年二班','五年三班','五年四班'].map((name,i)=>({name,rows:Array.from({length:13},(_,k)=>['林陳張李'[i]+['小晴','子安','樂樂','小雨','小星','柏宇','小樹','小夏','阿飛','思涵','小米','星宇','晨晨'][k],k%2?'組員':'組長',k%3?'美術組':'自然組'])}));
+let epoch=0,token='',trial=false,until=0,renewTimer,cutoff,toastTimer,loading=false,source=-1,groups=[],chosen=new Set(),used=new Set(),historyRows=[],pool=[],pending=[],phase='idle',run=0,context,anim,frame;
+const prefs=['unique','manual','t1','t2','party','sound','volume','speed','count'];
+function clamp(){ $('count').value=Math.max(1,Math.min(10,Math.floor(+$('count').value||1))) }
+function save(){
+  try{localStorage.setItem('pickjoy.preferences.1',JSON.stringify(prefs.map(k=>$(k).type==='checkbox'?$(k).checked:$(k).value)))}catch{}
+}
+try{const p=JSON.parse(localStorage.getItem('pickjoy.preferences.1'));if(Array.isArray(p))prefs.forEach((k,i)=>{if(typeof p[i]==='boolean')$(k).checked=p[i];else if(typeof p[i]==='string')$(k).value=p[i]})}catch{}
+clamp();if(!$('speed').value)$('speed').value='4700';
+function toast(txt){clearTimeout(toastTimer);$('note').hidden=false;$('note').textContent=txt;toastTimer=setTimeout(()=>$('note').hidden=true,3600)}
+const messages={AUTH:'驗證已失效，請重新登入。',BAD:'存取碼不正確。',LIMIT:'嘗試次數過多，請於 5 分鐘後再試。',SCOPE:'請確認後端授權群組設定。',SERVER:'後端無法完成操作，請檢查指令碼屬性與試算表權限。',CONFIG:'尚未設定 Web App，請先使用安裝小幫手或體驗範例。',NETWORK:'連線失敗，請檢查網路、部署版本與 /exec 網址後重試。',EMPTY:'沒有可用名單，請確認群組及姓名欄。'};
+async function api(action,params={}){
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API))throw 'CONFIG';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),action==='load'?90000:25000);
+  let data;
+  try{
+    const r=await fetch(API,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:action==='logout',signal:controller.signal,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,token,...params})});
+    data=await r.json();
+  }catch{throw 'NETWORK'}finally{clearTimeout(timer)}
+  if(data.error)throw data.error;
+  return data;
+}
+function valid(){if(!trial&&Date.now()>=until){end('已達登入期限，請重新驗證。');return false}return true}
+async function renew(){
+  const id=epoch;if(!token||!valid())return;
+  try{const r=await api('renew');if(id===epoch)until=Math.min(until,Date.now()+r.ttl)}
+  catch(e){if(id!==epoch)return;if(e==='AUTH')end(messages.AUTH);else toast('暫時無法續期，請確認網路。')}
+}
+function end(msg,leaving=false){
+  const last=token;epoch++;token='';until=0;trial=false;loading=false;clearInterval(renewTimer);clearTimeout(cutoff);
+  if(last)api('logout',{token:last}).catch(()=>{if(!leaving&&$('app').hidden)$('message').textContent='本機已登出，未確認後端撤銷。請關閉頁面。'});
+  presenter(false);groups=[];chosen.clear();source=-1;$('source').replaceChildren();$('groups').replaceChildren();reset();
+  $('app').hidden=true;$('login').hidden=false;$('pw').value='';$('note').textContent='';$('note').hidden=true;$('message').textContent=msg;$('sign').disabled=$('demo').disabled=false;
+  if(context){context.close().catch(()=>{});context=null}
+}
+window.addEventListener('pagehide',()=>end('請重新驗證。',true));
+window.addEventListener('pageshow',e=>{if(e.persisted)end('請重新驗證。')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)renew()});
+btn('logout',()=>end('已登出，名單與紀錄已清除。'));
+$('gate').onsubmit=e=>{e.preventDefault();start(false)};
+btn('demo',()=>start(true));
+async function start(isDemo){
+  if($('sign').disabled)return;
+  const id=++epoch;$('sign').disabled=$('demo').disabled=true;$('message').textContent='驗證中…';
+  try{
+    const r=isDemo?{sources:['五年級範例名單']}:await api('login',{password:$('pw').value});
+    if(id!==epoch){if(r.token)api('logout',{token:r.token}).catch(()=>{});return}
+    if(!isDemo&&(!r.token||!r.ttl||!r.sources?.length))throw 'NETWORK';
+    trial=isDemo;token=r.token||'';$('pw').value='';
+    if(!trial){until=Date.now()+r.ttl;renewTimer=setInterval(renew,900000);cutoff=setTimeout(()=>end('已達 12 小時，請重新登入。'),r.ttl)}
+    $('verified').textContent=trial?'範例體驗':'✓ 已驗證';$('logout').textContent=trial?'退出體驗':'登出';
+    $('source').replaceChildren(...r.sources.map((s,i)=>new Option(s,String(i))));
+    $('login').hidden=true;$('app').hidden=false;$('settings').open=true;
+    if(r.sources.length===1)await load();
+    else{$('source').prepend(new Option('請選擇名單','-1',true,true));$('source').value='-1';update()}
+  }catch(e){if(id===epoch)end(messages[e]||messages.NETWORK)}
+}
+async function load(){
+  const i=+$('source').value,id=epoch;
+  if(i<0||loading||phase!=='idle')return;
+  if(historyRows.length&&!confirm('成功載入後會清除本次抽籤紀錄並重設抽籤池。確定繼續？')){$('source').value=source;return}
+  loading=true;update();
+  try{
+    const res=trial?{groups:sample()}:await api('load',{source:i});
+    if(id!==epoch||!valid())return;
+    if(!res.groups?.length)throw 'EMPTY';
+    if(!res.groups.every(g=>typeof g.name==='string'&&g.rows.every(r=>Array.isArray(r)&&r.length===3&&r.every(x=>typeof x==='string'))))throw 'NETWORK';
+    const same=source===i;
+    const prev=groups.filter((g,j)=>chosen.has(j)).map(g=>g.name);
+    groups=res.groups;source=i;chosen=new Set();
+    $('groups').replaceChildren(...groups.map((g,j)=>{
+      if(same?prev.includes(g.name):(!trial||j<2))chosen.add(j);
+      const b=make('button',g.name+' · '+g.rows.length);b.onclick=()=>{chosen.has(j)?chosen.delete(j):chosen.add(j);update()};return b;
+    }));
+    reset();if(innerWidth<=760)$('settings').open=false;
+  }catch(e){
+    if(id!==epoch)return;
+    if(e==='AUTH'){end(messages.AUTH);return}
+    if(source>=0)$('source').value=source;else $('settings').open=true;
+    toast((messages[e]||messages.NETWORK)+(source>=0?' 仍為原名單。':''));
+  }finally{if(id===epoch){loading=false;update()}}
+}
+$('source').onchange=load;btn('refresh',load);
+btn('all',()=>{groups.forEach((g,i)=>chosen.add(i));update()});btn('none',()=>{chosen.clear();update()});
+for(const k of prefs)$(k).onchange=()=>{clamp();save();update()};
+for(const [key,n] of [['plus',1],['minus',-1]])btn(key,()=>{$('count').value=+$('count').value+n;clamp();save()});
+function update(){
+  pool=[];let total=0;
+  groups.forEach((g,j)=>{
+    const b=$('groups').children[j],on=chosen.has(j);
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    if(on)g.rows.forEach(([name,t1,t2],k)=>{
+      total++;const id=j+'-'+k;
+      if(!$('unique').checked||!used.has(id))pool.push({id,name,tag:[g.name,$('t1').checked&&t1,$('t2').checked&&t2].filter(Boolean).join('｜')});
+    })
+  });
+  $('stats').textContent=chosen.size+' / '+groups.length+' 組';$('pool').textContent=trial?'範例 · '+pool.length+' 人':'抽籤池 '+pool.length+' 人';
+  $('options').disabled=loading||phase!=='idle';$('clear').disabled=$('print').disabled=loading||!historyRows.length||phase!=='idle';
+  $('host').disabled=loading||!pool.length||phase!=='idle';
+  $('draw').disabled=loading||phase==='rolling'||!pool.length;
+  $('draw').textContent=loading?'更新名單中…':phase==='rolling'?'洗牌中…':phase==='ready'?'點一下，揭曉！':!groups.length?'請先載入名單':!total?'請勾選群組':!pool.length?'抽籤池已抽完':historyRows.length?'再抽一次':'✦ 抽籤 ✦';
+  $('rounds').textContent='共 '+historyRows.length+' 次';
+}
+function clearFX(){clearDeck();cancelAnimationFrame(frame);document.querySelector('canvas').hidden=true;anim?.cancel()}
+function back(){
+  $('cards').replaceChildren(make('div','?'));$('cards').firstChild.className='tile';$('cards').className='back';$('cards').style.removeProperty('--cols');$('arena').className='';
+}
+function reset(){
+  run++;clearFX();phase='idle';used.clear();pending=[];historyRows=[];$('records').replaceChildren();back();update()
+}
+btn('clear',()=>{if(confirm('確定清除全部抽籤紀錄並重設抽籤池？此操作無法復原。'))reset()});
+btn('print',()=>window.print());
+function presenter(on){
+  document.body.classList.toggle('host',on);$('exit').hidden=!on;
+  if(on){$('draw').focus({preventScroll:true});document.documentElement.requestFullscreen?.().catch(()=>{})}
+  else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  scrollTo(0,0);requestAnimationFrame(fit);
+}
+btn('host',()=>presenter(true));btn('exit',()=>presenter(false));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('host'))presenter(false)});
+document.addEventListener('keydown',e=>{
+  if($('app').hidden||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'&&document.body.classList.contains('host'))presenter(false);
+  if(e.code==='Space'&&(document.body.classList.contains('host')&&e.target!==$('exit')||!e.target.closest('input,select,summary,button:not(#draw)'))){e.preventDefault();$('draw').click()}
+});
+function rand(n){
+  const a=new Uint32Array(1),m=2**32-(2**32%n);
+  do{crypto.getRandomValues(a)}while(a[0]>=m);
+  return a[0]%n
+}
+function tone(hz,len=.12,delay=0,kind='sine'){
+  if(!context||!$('sound').checked)return;
+  const t=context.currentTime+delay,o=context.createOscillator(),g=context.createGain();
+  o.type=kind;o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28*+$('volume').value/100,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+len+.01)
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+// 每一張牌有自己的位置、正反轉角與疊放順序。小螢幕依舞台可用空間縮放。
+let deckFrame=0;
+function clearDeck(){
+  cancelAnimationFrame(deckFrame);$('deck')?.remove();$('arena').classList.remove('shuffling')
+}
+function shuffle(duration,serial){
+  const area=$('arena'),deck=make('div','');deck.id='deck';deck.setAttribute('aria-hidden','true');
+  area.append(deck);area.classList.add('shuffling');
+  const nodes=Array.from({length:7},(_,i)=>{
+    const el=make('div','');el.className='playing';el.style.setProperty('--hue',[212,164,347,266,193,32,229][i]);
+    el.append(make('span','✦'));deck.append(el);return el
+  });
+  const cycles=duration<2000?1:duration>5000?5:3;
+  const start=performance.now(),pi=Math.PI,clip=x=>Math.min(1,Math.max(0,x)),ease=x=>.5-.5*Math.cos(pi*clip(x));
+  function move(now){
+    if(serial!==run||phase!=='rolling')return;
+    const t=clip((now-start)/duration),w=deck.clientWidth,h=deck.clientHeight;
+    const cw=Math.min(w*.32,h*.415),ch=cw*1.32;
+    const spread=ease(t/.115),gather=ease((t-.72)/.15);
+    const u=clip((t-.115)/.605),beat=cycles*(1-Math.pow(1-u,1.32));
+    const cut=Math.sin(beat*pi),flutter=Math.sin(beat*pi*2),last=ease((t-.83)/.09);
+    nodes.forEach((el,i)=>{
+      const k=(i-3)/3,dir=i%2?1:-1;
+      const depth=Math.cos(beat*pi+i*.46);
+      const fan=k*.265;
+      const slide=fan*(1-Math.abs(cut)*.84)+dir*cut*.256;
+      const x=(w*slide*spread)*(1-gather)+k*2;
+      const y=(h*(.12*(k*k-.4)+dir*.075*flutter-.043*depth)*spread)*(1-gather)-k*3;
+      const tilt=(k*17+dir*cut*13)*spread*(1-gather)+k*4;
+      const turn=flutter*dir*40+(i===6?last*88:0);
+      const scale=(.96+depth*.055*spread)*(1-.23*last);
+      el.style.width=cw+'px';el.style.height=ch+'px';
+      el.style.zIndex=String(Math.round(60+depth*26*cut+i*2));
+      el.style.transform='translate(-50%,-50%) translate('+x+'px,'+y+'px) rotate('+tilt+'deg) rotateY('+turn+'deg) scale('+scale+')';
+    });
+    deck.style.opacity=1-last;
+    if(t<.92)deckFrame=requestAnimationFrame(move);
+    else{clearDeck();$('cards').animate([{transform:'scale(.7) rotateY(85deg)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:duration*.073})}
+  }
+  move(start)
+}
+function draw(){
+  if(!valid()||loading||!pool.length||phase==='rolling')return;
+  if(phase==='ready'){reveal();return}
+  try{if($('sound').checked){context??=new (window.AudioContext||window.webkitAudioContext)();context.resume().catch(()=>{})}}catch{}
+  clamp();const copy=pool.slice(),n=Math.min(+$('count').value,copy.length);
+  for(let j=0;j<n;j++)pending.push(copy.splice(rand(copy.length),1)[0]);
+  if(n<+$('count').value)toast('剩下 '+n+' 人，本次全部抽出。');
+  clearFX();back();phase='rolling';update();const serial=++run;
+  const duration=reduced.matches?420:+$('speed').value;
+  const steps=duration<2000?8:duration>5000?28:21;
+  const begin=performance.now();if(!reduced.matches)shuffle(duration,serial);
+  function step(i){
+    if(serial!==run)return;
+    if(i===steps){clearDeck();
+      if($('manual').checked){phase='ready';$('arena').className='ready';update();tone(988,.5)}
+      else reveal();
+      return
+    }
+    const p=(i+1)/steps,end=duration*(.48*p+.52*p**6),delay=Math.max(0,begin+end-performance.now());
+    if(!reduced.matches){
+      if(i>=steps-3){tone(196+(steps-i)*44,.36);tone(392,.17,.04,'triangle')}
+      else tone([523,659,784,880,784,659][i%6],.13,0,'triangle')
+    }
+    setTimeout(()=>step(i+1),delay)
+  }
+  step(0)
+}
+btn('draw',draw);btn('arena',()=>{if(phase==='ready')draw()});
+function reveal(){
+  if(!valid()||!pending.length)return;
+  const batch=pending;pending=[];phase='idle';batch.forEach(x=>used.add(x.id));historyRows.push(batch);
+  const label='第 '+historyRows.length+' 次抽籤',line=make('li','');
+  line.append(make('strong',label),document.createTextNode(batch.map(x=>x.name+'（'+x.tag+'）').join('、')));$('records').prepend(line);
+  $('arena').className='win';$('cards').className=batch.length>1?'many':'';
+  $('cards').replaceChildren(...batch.map(x=>{
+    const el=make('div','');el.className='tile';
+    el.append(make('b',x.name),make('span',x.tag));return el
+  }));
+  fit();update();
+  if(!reduced.matches){
+    anim=$('cards').animate([{transform:'translateY(20%) rotateY(-90deg) scale(.65)'},{transform:'translateY(-3%) rotateY(0) scale(1.045)',offset:.7},{transform:'none'}],{duration:540,easing:'ease-out'});
+    $('buddy').animate([{transform:'translateY(0)'},{transform:'translateY(-38%) rotate(20deg)'},{transform:'translateY(0)'}],{duration:450,iterations:2});
+    if($('party').checked)confetti()
+  }
+  [523,659,784,1047,1319,1568].forEach((h,i)=>{tone(h,i<3?.24:.68,i*.089,'triangle');tone(h/2,.4,i*.089)});
+  if(!pool.length)toast('全部抽完了！可清除紀錄重抽，或改選其他群組。')
+}
+function fit(){
+  const c=$('cards');if(c.classList.contains('back')||!c.clientWidth)return;
+  const n=c.children.length;
+  let best=1,score=0;
+  for(let j=1;j<=n;j++){
+    const s=Math.min(c.clientWidth/j/2,c.clientHeight/Math.ceil(n/j))*(.75+.25*n/(j*Math.ceil(n/j)));
+    if(s>score){score=s;best=j}
+  }
+  c.style.setProperty('--cols',best);
+  for(const el of c.children){
+    const b=el.querySelector('b'),s=el.querySelector('span');
+    const w=el.clientWidth*(n===1?.931:.92),h=el.clientHeight*(n===1?.93:.91);
+    const gap=parseFloat(getComputedStyle(el).rowGap)||0;
+    function size(node,maxPx,limit){
+      let lo=1,hi=Math.max(1,Math.floor(maxPx));
+      while(lo<hi){
+        const mid=Math.ceil((lo+hi)/2);node.style.fontSize=mid+'px';
+        if(node.scrollWidth<=w+1&&node.offsetHeight<=limit&&node.offsetWidth<=w+1)lo=mid;else hi=mid-1;
+      }
+      node.style.fontSize=lo+'px'
+    }
+    b.style.fontSize='1px';
+    size(s,Math.min(h*(n===1?.155:.175),w*.083),h*.32);
+    size(b,h*.9,h-s.offsetHeight-gap);
+  }
+}
+new ResizeObserver(fit).observe($('arena'));
+function confetti(){
+  const c=document.querySelector('canvas'),ctx=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight;c.hidden=false;
+  const parts=Array.from({length:Math.min(172,w/6)},(_,i)=>({x:Math.random()*w,y:-Math.random()*h*.6,v:2+Math.random()*6,a:Math.random()*7,color:['#ff6065','#ffbf00','#1bbca4','#a280ff','#1589ee'][i%5]}));
+  const start=performance.now();
+  function tick(t){
+    const d=(t-start)/16.67;ctx.clearRect(0,0,w,h);
+    for(const p of parts){
+      ctx.save();ctx.translate(p.x+45*Math.sin(p.a+d*.05),p.y+d*p.v+.026*d*d);ctx.rotate(p.a+d*.09);ctx.fillStyle=p.color;ctx.fillRect(-5,-8,10*Math.cos(d*.1+p.a),18);ctx.restore()
+    }
+    if(d<205)frame=requestAnimationFrame(tick);else c.hidden=true
+  }frame=requestAnimationFrame(tick)
+}
+</script></body></html>
